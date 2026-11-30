@@ -2,9 +2,9 @@
 
 Usage: python3 scripts/build.py DATA_JSON TEMPLATE_HTML OUT_DIR [--live]
 
---live writes a standalone index.html plus version.json for GitHub Pages, and turns on
-the page's polling. Without it, index.html is the fragment a claude.ai artifact wraps
-in its own document.
+--live writes a standalone index.html plus version.json and data.json for GitHub Pages, and turns
+on the page's polling. data.json is what the OMNE plugin reads. Without --live, index.html is the
+fragment a claude.ai artifact wraps in its own document.
 """
 import datetime
 import json
@@ -28,6 +28,7 @@ def main(data_path, template_path, out_dir, live):
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(DOCUMENT_HEAD + page if live else page, encoding="utf-8")
     if live:
+        (out / "data.json").write_text(blob, encoding="utf-8")
         version = dict(commits=len(data["rows"]), last=data["t0"] + data["rows"][-1][0],
                        built=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"))
         (out / "version.json").write_text(json.dumps(version), encoding="utf-8")

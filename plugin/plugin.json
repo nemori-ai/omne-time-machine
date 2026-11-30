@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "name": "omne-time-machine",
+  "summary": "A 时光机 page in the sidebar: the commit replay dashboard of nemori-ai/omne-harness-lite, with data from the omne-time-machine Pages site.",
+  "client": {
+    "members": [
+      { "point": "shell.pages", "key": "", "id": "time-machine", "rank": 70, "module": "page.js", "export": "page" }
+    ]
+  }
+}

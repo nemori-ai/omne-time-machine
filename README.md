@@ -10,7 +10,7 @@ The workflow [`refresh.yml`](.github/workflows/refresh.yml) rebuilds the site:
 
 1. Restore the mirror clone of the source repo from cache, then do an incremental `git fetch`.
 2. `scripts/extract.py` reads every commit reachable from a branch or `refs/pull/*` and writes `data.json`.
-3. `scripts/build.py` writes the data into `site/template.html` and outputs `_site/index.html` and `_site/version.json`.
+3. `scripts/build.py` writes the data into `site/template.html` and outputs `_site/index.html`, `_site/version.json` and `_site/data.json`.
 4. Deploy to GitHub Pages.
 
 An open page reads `version.json` once a minute. If the viewer is at "now", the page loads the new data right away. If the viewer is in the middle of a replay, a load button appears at the top of the page.
@@ -20,6 +20,22 @@ An open page reads `version.json` once a minute. If the viewer is at "now", the 
 - A `source-updated` event from the source repository, sent on each push to any branch. This keeps the site current. See [Update right after a push](#update-right-after-a-push).
 - A schedule every 10 minutes. This is only a fallback. GitHub runs scheduled workflows late or skips them: in this organization, an hourly schedule in the source repository ran once every 4 to 15 hours in November 2026.
 - A push to `main` in this repository, or a manual run.
+
+## OMNE plugin
+
+The directory [`plugin/`](plugin) is an OMNE plugin. It adds a top-level page named 时光机 to the sidebar of the OMNE desktop app and shows the whole dashboard there.
+
+- `plugin/page.js` is the page. When the page first comes into view, it reads `data.json` from the site (or the data block of `index.html` when `data.json` is not deployed yet). It then mounts the dashboard in a shadow root. The dashboard follows the theme of the app, pauses while the page is hidden, and remounts when the site has new data. If the mount fails, the page shows the site in an iframe and says why.
+- `plugin/dashboard.js` is generated from `site/template.html`. Do not edit it. After a change to the template, run:
+
+  ```bash
+  python3 scripts/build_plugin.py site/template.html plugin/dashboard.js
+  ```
+
+  `--check` exits with status 1 when the committed file is out of date. The script stops with an error when a rewrite it needs no longer matches the template.
+- The app does not allow inline scripts or `eval` in a page, so the template's script ships as this static module. The app allows `fetch` and fonts over https, so the data and the fonts come from the site.
+
+To install it for a tenant, publish the directory as a plugin from an agent session of the app (`OmneExtensions publish`, category `plugin`, name `omne-time-machine`, dir `plugin`). To undo it, disable or remove `omne-time-machine`.
 
 ## Run it locally
 
